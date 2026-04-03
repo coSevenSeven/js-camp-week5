@@ -4,7 +4,36 @@
 
 // ========== 提供的資料結構 ==========
 
+/**
+ * @typedef Product
+ * @property {string} id
+ * @property {string} title
+ * @property {string} category
+ * @property {number} origin_price
+ * @property {number} price
+ * @property {string} images
+ * 
+ * @typedef Cart
+ * @property {string} id
+ * @property {Product} product
+ * @property {number} quantity
+ * 
+ * @typedef User
+ * @property {'ATM' | 'Credit Card'} payment
+ * 
+ * @typedef {Product & {quantity: number}} OrderProducts
+ * 
+ * @typedef Order
+ * @property {string} id
+ * @property {number} createdAt
+ * @property {boolean} paid
+ * @property {number} total
+ * @property {User} user
+ * @property {OrderProducts[]} products
+ * */
+
 // 產品資料
+/** @type {Product[]} */
 const products = [
   { id: 'prod-1', title: '經典白T', category: '衣服', origin_price: 500, price: 399, images: 'https://example.com/t1.jpg' },
   { id: 'prod-2', title: '牛仔褲', category: '褲子', origin_price: 1200, price: 899, images: 'https://example.com/p1.jpg' },
@@ -51,41 +80,47 @@ const orders = [
 
 /**
  * 1. 根據 ID 查詢產品
- * @param {Array} products - 產品陣列
+ * @param {Array.<Product>} products - 產品陣列
  * @param {string} productId - 產品 ID
- * @returns {Object|null} - 回傳產品物件，找不到回傳 null
+ * @returns {Product|null} - 回傳產品物件，找不到回傳 null
  */
 function getProductById(products, productId) {
-  // 請實作此函式
+  return products.find((i) => i.id === productId) || null
 }
 
 /**
  * 2. 根據分類篩選產品
- * @param {Array} products - 產品陣列
+ * @param {Product[]} products - 產品陣列
  * @param {string} category - 分類名稱
- * @returns {Array} - 回傳符合分類的產品陣列，若 category 為 '全部' 則回傳全部產品
+ * @returns {Product[]} - 回傳符合分類的產品陣列，若 category 為 '全部' 則回傳全部產品
  */
 function getProductsByCategory(products, category) {
-  // 請實作此函式
+  if (category === '全部') return products;
+  return products.filter((i) => i.category === category);
 }
 
 /**
  * 3. 計算產品折扣率
- * @param {Object} product - 產品物件
+ * @param {Product} product - 產品物件
  * @returns {string} - 回傳折扣百分比，例如 '8折' 或 '79折'
  * 計算方式：Math.round((price / origin_price) * 100) / 10
  */
 function getDiscountRate(product) {
-  // 請實作此函式
+  const { price, origin_price } = product;
+  const discount = Math.round((price / origin_price) * 100) / 10;
+  return `${discount}折`
 }
 
 /**
  * 4. 取得所有產品分類（不重複）
- * @param {Array} products - 產品陣列
- * @returns {Array} - 回傳分類陣列，例如 ['衣服', '褲子', '鞋子', '配件']
+ * @param {Product[]} products - 產品陣列
+ * @returns {string[]} - 回傳分類陣列，例如 ['衣服', '褲子', '鞋子', '配件']
  */
 function getAllCategories(products) {
-  // 請實作此函式
+  // return Array.from(new Set(products.map((i) => i.category)))
+  return products.reduce((acc, cur) => acc.includes(cur.category)
+    ? acc
+    : acc.concat(cur.category), [])
 }
 
 // ========================================
@@ -94,48 +129,55 @@ function getAllCategories(products) {
 
 /**
  * 1. 計算購物車原價總金額
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @returns {number} - 回傳數字（原價 × 數量 的總和）
  */
 function calculateCartOriginalTotal(carts) {
-  // 請實作此函式
+  return carts.reduce((acc, cur) => {
+    acc += cur.product.origin_price * cur.quantity
+    return acc
+  }, 0)
 }
 
 /**
  * 2. 計算購物車售價總金額
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @returns {number} - 回傳數字（售價 × 數量 的總和）
  */
 function calculateCartTotal(carts) {
-  // 請實作此函式
+  return carts.reduce((acc, cur) => {
+    acc += cur.product.price * cur.quantity
+    return acc
+  }, 0)
 }
 
 /**
  * 3. 計算總共省下多少錢
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @returns {number} - 回傳原價總金額 - 售價總金額
  */
 function calculateSavings(carts) {
-  // 請實作此函式
+  // return calculateCartOriginalTotal(carts) - calculateCartTotal(carts)
+  return carts.reduce((acc, cur) => (acc += (cur.product.origin_price - cur.product.price) * cur.quantity), 0)
 }
 
 /**
  * 4. 計算購物車商品總數量
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @returns {number} - 回傳所有商品的 quantity 總和
  */
 function calculateCartItemCount(carts) {
-  // 請實作此函式
+  return carts.reduce((acc, cur) => (acc += cur.quantity), 0)
 }
 
 /**
  * 5. 檢查產品是否已在購物車中
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @param {string} productId - 產品 ID
  * @returns {boolean} - 回傳 true 或 false
  */
 function isProductInCart(carts, productId) {
-  // 請實作此函式
+  return carts.some((cart) => cart.product.id === productId)
 }
 
 // ========================================
@@ -144,35 +186,53 @@ function isProductInCart(carts, productId) {
 
 /**
  * 1. 新增商品到購物車
- * @param {Array} carts - 購物車陣列
- * @param {Object} product - 產品物件
+ * @param {Cart[]} carts - 購物車陣列
+ * @param {Product} product - 產品物件
  * @param {number} quantity - 數量
- * @returns {Array} - 回傳新的購物車陣列（不要修改原陣列）
+ * @returns {Cart[]} - 回傳新的購物車陣列（不要修改原陣列）
  * 如果產品已存在，合併數量；如果不存在，新增一筆
  */
 function addToCart(carts, product, quantity) {
-  // 請實作此函式
+  const isExist = carts.some((i) => i.product.id === product.id)
+  if (isExist) {
+    return carts.map((i) => i.product.id === product.id
+      ? ({ ...i, quantity: i.quantity + quantity })
+      : i
+    );
+  } else {
+    const ids = carts.map((i) => i.id);
+    let numOfIds = 0;
+    while (ids.includes(`cart-${numOfIds}`)) {
+      numOfIds++
+    }
+    return [...carts, { id: `cart-${numOfIds}`, product, quantity }]
+  }
 }
 
 /**
  * 2. 更新購物車商品數量
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @param {string} cartId - 購物車項目 ID
  * @param {number} newQuantity - 新數量
- * @returns {Array} - 回傳新的購物車陣列，如果 newQuantity <= 0，移除該商品
+ * @returns {Cart[]} - 回傳新的購物車陣列，如果 newQuantity <= 0，移除該商品
  */
 function updateCartItemQuantity(carts, cartId, newQuantity) {
-  // 請實作此函式
+  const shouldDelete = newQuantity <= 0
+  if (shouldDelete) {
+    return carts.filter((i) => i.id !== cartId)
+  } else {
+    return carts.map((i) => i.id === cartId ? ({ ...i, quantity: newQuantity }) : i)
+  }
 }
 
 /**
  * 3. 從購物車移除商品
- * @param {Array} carts - 購物車陣列
+ * @param {Cart[]} carts - 購物車陣列
  * @param {string} cartId - 購物車項目 ID
- * @returns {Array} - 回傳移除後的新購物車陣列
+ * @returns {Cart[]} - 回傳移除後的新購物車陣列
  */
 function removeFromCart(carts, cartId) {
-  // 請實作此函式
+  return carts.filter((i) => i.id !== cartId);
 }
 
 /**
@@ -180,7 +240,7 @@ function removeFromCart(carts, cartId) {
  * @returns {Array} - 回傳空陣列
  */
 function clearCart() {
-  // 請實作此函式
+  return []
 }
 
 // ========================================
@@ -189,26 +249,30 @@ function clearCart() {
 
 /**
  * 1. 計算訂單總營收
- * @param {Array} orders - 訂單陣列
+ * @param {Order[]} orders - 訂單陣列
  * @returns {number} - 只計算已付款 (paid: true) 的訂單
  */
 function calculateTotalRevenue(orders) {
-  // 請實作此函式
+  return orders.reduce((acc, cur) => {
+    if (!cur.paid) return acc;
+    acc += cur.total
+    return acc
+  }, 0);
 }
 
 /**
  * 2. 篩選訂單狀態
- * @param {Array} orders - 訂單陣列
+ * @param {Order[]} orders - 訂單陣列
  * @param {boolean} isPaid - true 回傳已付款訂單，false 回傳未付款訂單
- * @returns {Array} - 回傳篩選後的訂單陣列
+ * @returns {Order[]} - 回傳篩選後的訂單陣列
  */
 function filterOrdersByStatus(orders, isPaid) {
-  // 請實作此函式
+  return orders.filter((i) => i.paid === isPaid);
 }
 
 /**
  * 3. 產生訂單統計報表
- * @param {Array} orders - 訂單陣列
+ * @param {Order[]} orders - 訂單陣列
  * @returns {Object} - 回傳格式：
  * {
  *   totalOrders: 2,
@@ -219,12 +283,27 @@ function filterOrdersByStatus(orders, isPaid) {
  * }
  */
 function generateOrderReport(orders) {
-  // 請實作此函式
+  const getSum = (acc, cur) => {
+    acc += cur.total
+    return acc;
+  }
+
+  const paid = orders.filter((i) => i.paid)
+  const unpaid = orders.filter((i) => !i.paid)
+  const totalValue = orders.reduce(getSum, 0)
+
+  return {
+    totalOrders: orders.length,
+    paidOrders: paid.length,
+    unpaidOrders: unpaid.length,
+    totalRevenue: paid.reduce(getSum, 0),
+    averageOrderValue: totalValue / orders.length
+  }
 }
 
 /**
  * 4. 依付款方式統計
- * @param {Array} orders - 訂單陣列
+ * @param {Order[]} orders - 訂單陣列
  * @returns {Object} - 回傳格式：
  * {
  *   'ATM': [order1],
@@ -232,7 +311,10 @@ function generateOrderReport(orders) {
  * }
  */
 function groupOrdersByPayment(orders) {
-  // 請實作此函式
+  return orders.reduce((acc, cur) => {
+    acc[cur.user.payment].push(cur)
+    return acc;
+  }, { 'ATM': [], 'Credit Card': [] })
 }
 
 // ========================================
